@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LSAT Dojo 🎀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,500;1,600&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#AFD3EA;
+  --blue-deep:#5C8BAD;
+  --blue-ink:#2E4A5E;
+  --pink:#F6C9D6;
+  --pink-deep:#D6688C;
+  --cream:#FFFCF8;
+  --ink:#33394A;
+  --ink-soft:#6B7280;
+  --gold:#E8C77E;
+  --line:#E3DDD3;
+  --shadow:0 2px 0 rgba(46,74,94,0.06), 0 8px 20px rgba(46,74,94,0.08);
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:22px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Quicksand',sans-serif;
+  color:var(--ink);
+  background-color:#FFF8F4;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(214,104,140,0.07) 0px, rgba(214,104,140,0.07) 2px, transparent 2px, transparent 26px),
+    repeating-linear-gradient(90deg, rgba(214,104,140,0.07) 0px, rgba(214,104,140,0.07) 2px, transparent 2px, transparent 26px);
+  background-blend-mode:multiply;
+  min-height:100vh;
+  padding-bottom:60px;
+}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 0;}
+h1,h2,h3{font-family:'Fraunces',serif;margin:0;}
+a{color:inherit;}
+button{font-family:'Quicksand',sans-serif;cursor:pointer;}
+
+/* ---- gingham utility ---- */
+.gingham-blue{
+  background-color:#E7F2F9;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(92,139,173,0.45) 0px, rgba(92,139,173,0.45) 7px, transparent 7px, transparent 14px),
+    repeating-linear-gradient(90deg, rgba(92,139,173,0.45) 0px, rgba(92,139,173,0.45) 7px, transparent 7px, transparent 14px);
+  background-blend-mode:multiply;
+}
+.gingham-pink{
+  background-color:#FCEAF0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(214,104,140,0.45) 0px, rgba(214,104,140,0.45) 7px, transparent 7px, transparent 14px),
+    repeating-linear-gradient(90deg, rgba(214,104,140,0.45) 0px, rgba(214,104,140,0.45) 7px, transparent 7px, transparent 14px);
+  background-blend-mode:multiply;
+}
+
+/* ---- header / ribbon ---- */
+.header-card{
+  position:relative;
+  background:var(--cream);
+  border:1.5px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  padding:22px 24px 20px;
+  margin-bottom:14px;
+  overflow:hidden;
+}
+.ribbon-trim{
+  position:absolute; top:0; left:0; right:0; height:10px;
+}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+.title-block h1{font-size:30px;font-style:italic;font-weight:700;color:var(--blue-ink);letter-spacing:.2px;}
+.title-block .sub{font-size:13px;color:var(--ink-soft);margin-top:2px;font-weight:600;}
+.exam-pill{
+  display:flex;align-items:center;gap:8px;
+  border:1.5px solid var(--blue-deep);
+  border-radius:999px; padding:8px 14px;
+  font-family:'Space Mono',monospace; font-size:13px; font-weight:700;
+  color:var(--blue-ink); background:#fff;
+  cursor:pointer; white-space:nowrap;
+}
+.exam-pill:hover{background:var(--blue);}
+.level-row{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
+.level-badge{
+  font-family:'Fraunces',serif; font-weight:700; font-size:14px; color:#fff;
+  background:var(--pink-deep); padding:5px 13px; border-radius:999px; white-space:nowrap;
+}
+.xp-track{flex:1; min-width:140px; height:12px; border-radius:999px; background:#F1ECE3; border:1px solid var(--line); overflow:hidden; position:relative;}
+.xp-fill{height:100%; background:linear-gradient(90deg,var(--blue),var(--pink)); transition:width .4s ease;}
+.xp-label{font-family:'Space Mono',monospace; font-size:11.5px; color:var(--ink-soft); white-space:nowrap;}
+.streak-chip{
+  display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700;
+  color:var(--ink); background:#FFF3E0; border:1px solid #F0DCB8; border-radius:999px; padding:5px 11px; white-space:nowrap;
+}
+.save-status{position:fixed; bottom:14px; right:16px; font-size:11.5px; color:var(--ink-soft); background:#fff; border:1px solid var(--line); padding:6px 12px; border-radius:999px; font-family:'Space Mono',monospace; box-shadow:var(--shadow); z-index:50; transition:opacity .3s;}
+
+/* ---- timer ---- */
+.timer-bar{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background:var(--cream); border:1.5px solid var(--line); border-radius:var(--r-md);
+  padding:12px 18px; margin-bottom:14px; box-shadow:var(--shadow);
+}
+.timer-dot{width:10px;height:10px;border-radius:50%;background:#E3C3D0;flex-shrink:0;}
+.timer-dot.live{background:var(--pink-deep);animation:pulse 1.3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+.timer-display{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--blue-ink);min-width:104px;}
+select.section-select{
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px;
+  border:1.5px solid var(--line); border-radius:999px; padding:7px 10px; background:#fff; color:var(--ink);
+}
+.timer-controls{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+
+/* ---- buttons ---- */
+.btn{
+  border:none; border-radius:999px; padding:9px 18px; font-weight:700; font-size:13.5px;
+  background:var(--blue-deep); color:#fff; box-shadow:0 2px 0 rgba(0,0,0,0.08);
+}
+.btn:hover{background:var(--blue-ink);}
+.btn-pink{background:var(--pink-deep);}
+.btn-pink:hover{background:#B8506E;}
+.btn-ghost{background:#fff; color:var(--ink); border:1.5px solid var(--line);}
+.btn-ghost:hover{background:#F7F3EC;}
+.btn-sm{padding:7px 13px;font-size:12.5px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+/* ---- tabs ---- */
+.tabs{display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:2px;}
+.tab-btn{
+  flex-shrink:0; padding:10px 18px; border-radius:14px 14px 4px 4px; border:1.5px solid var(--line); border-bottom:none;
+  background:#F4EFE6; color:var(--ink-soft); font-weight:700; font-size:13.5px; position:relative; top:1px;
+}
+.tab-btn.active{background:var(--cream); color:var(--blue-ink); border-color:var(--line); box-shadow:0 -2px 0 var(--pink) inset;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ---- cards ---- */
+.card{
+  background:var(--cream); border:1.5px solid var(--line); border-radius:var(--r-md);
+  padding:18px 20px; margin-bottom:14px; box-shadow:var(--shadow); position:relative;
+}
+.card h2{font-size:18px; color:var(--blue-ink); margin-bottom:10px;}
+.card h2 .em{font-style:italic;}
+.ribbon-tag{
+  position:absolute; top:-1px; right:18px; width:30px; height:38px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:640px){.grid-2{grid-template-columns:1fr;}}
+
+/* section accuracy bars */
+.acc-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.acc-label{width:36px; font-weight:700; font-size:13px; color:var(--blue-ink);}
+.acc-track{flex:1; height:10px; background:#F1ECE3; border-radius:999px; overflow:hidden; border:1px solid var(--line);}
+.acc-fill{height:100%; background:var(--pink-deep);}
+.acc-pct{width:46px; text-align:right; font-family:'Space Mono',monospace; font-size:12px; color:var(--ink-soft);}
+
+/* lists */
+.entry{
+  display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  padding:10px 0; border-bottom:1px dashed var(--line); font-size:13.5px;
+}
+.entry:last-child{border-bottom:none;}
+.entry .meta{color:var(--ink-soft); font-size:12px;}
+.entry .tagchip{
+  display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;
+  background:var(--blue); color:var(--blue-ink); margin-right:6px;
+}
+.entry .tagchip.pink{background:var(--pink); color:var(--pink-deep);}
+.del-btn{background:none;border:none;color:var(--ink-soft);font-size:15px;padding:2px 6px;}
+.del-btn:hover{color:var(--pink-deep);}
+.empty-note{color:var(--ink-soft); font-size:13px; font-style:italic; padding:6px 0;}
+
+/* badges */
+.badge-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px;}
+.badge{
+  text-align:center; padding:12px 6px; border-radius:14px; border:1.5px solid var(--line);
+  background:#F4EFE6; opacity:.4; filter:grayscale(.6);
+}
+.badge.unlocked{opacity:1; filter:none; background:#fff; border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,199,126,0.25);}
+.badge .icon{font-size:24px;}
+.badge .label{font-size:10.5px; font-weight:700; margin-top:4px; color:var(--ink-soft); line-height:1.2;}
+.badge.unlocked .label{color:var(--ink);}
+
+/* forms */
+label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:4px; margin-top:12px;}
+input[type=text],input[type=number],input[type=date],textarea,select{
+  width:100%; font-family:'Quicksand',sans-serif; font-size:14px; padding:9px 11px;
+  border:1.5px solid var(--line); border-radius:var(--r-sm); background:#fff; color:var(--ink);
+}
+textarea{resize:vertical; min-height:70px;}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+@media (max-width:520px){.row2,.row3{grid-template-columns:1fr;}}
+
+/* modal */
+.modal-overlay{position:fixed; inset:0; background:rgba(46,58,74,0.35); display:none; align-items:center; justify-content:center; padding:20px; z-index:100;}
+.modal-overlay:not([hidden]){display:flex;}
+.modal{background:var(--cream); border-radius:var(--r-lg); padding:22px 24px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,0.25); border:1.5px solid var(--line);}
+.modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+.modal-head h2{font-size:19px;color:var(--blue-ink);}
+.close-x{background:none;border:none;font-size:20px;color:var(--ink-soft);line-height:1;}
+.modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px;}
+
+/* toast */
+#toastHost{position:fixed; top:16px; right:16px; display:flex; flex-direction:column; gap:8px; z-index:200;}
+.toast{
+  background:#fff; border:1.5px solid var(--gold); border-radius:14px; padding:10px 16px; box-shadow:var(--shadow);
+  font-size:13px; font-weight:700; color:var(--ink); max-width:260px; animation:toastIn .3s ease;
+}
+@keyframes toastIn{from{transform:translateX(20px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+footer.foot{text-align:center; color:var(--ink-soft); font-size:12px; padding:24px 0 4px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="header-card">
+    <div class="ribbon-trim gingham-pink"></div>
+    <div class="header-top">
+      <div class="title-block">
+        <h1>LSAT Dojo 🎀</h1>
+        <div class="sub" id="examCountdownText">Loading countdown…</div>
+      </div>
+      <div class="exam-pill" id="examPill" title="Click to edit your exam date">⚖️ <span id="examPillText">--</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-badge" id="levelBadge">Lv.1</div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      <div class="xp-label" id="xpLabel">0 / 150 XP</div>
+      <div class="streak-chip" id="streakChip">🔥 0 day streak</div>
+    </div>
+  </div>
+
+  <div class="timer-bar">
+    <div class="timer-dot" id="timerDot"></div>
+    <select class="section-select" id="timerSection">
+      <option value="LR">LR</option>
+      <option value="RC">RC</option>
+      <option value="LG">LG</option>
+      <option value="General">General</option>
+    </select>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-controls">
+      <button class="btn btn-sm" id="timerStartBtn">Start</button>
+      <button class="btn-pink btn-sm" id="timerStopBtn" hidden>Stop &amp; Log</button>
+      <button class="btn-ghost btn-sm" id="timerDiscardBtn" hidden>Discard</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="drills">✏️ Drills</button>
+    <button class="tab-btn" data-tab="tests">📝 Practice Tests</button>
+    <button class="tab-btn" data-tab="lessons">💡 Lessons</button>
+    <button class="tab-btn" data-tab="badges">🎖️ Badges</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="tab-panel active" id="panel-dashboard">
+    <div class="grid-2">
+      <div class="card">
+        <div class="ribbon-tag gingham-blue"></div>
+        <h2>Score trajectory</h2>
+        <div id="chartHost"></div>
+      </div>
+      <div class="card">
+        <div class="ribbon-tag gingham-pink"></div>
+        <h2>Section accuracy</h2>
+        <div id="accuracyHost"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>This week</h2>
+      <div id="weekSummary"></div>
+    </div>
+  </div>
+
+  <!-- DRILLS -->
+  <div class="tab-panel" id="panel-drills">
+    <div class="card">
+      <h2>Drill log</h2>
+      <button class="btn btn-pink btn-sm" id="openDrillModal" style="margin-bottom:12px;">+ Log a drill session</button>
+      <div id="drillList"></div>
+    </div>
+  </div>
+
+  <!-- TESTS -->
+  <div class="tab-panel" id="panel-tests">
+    <div class="card">
+      <h2>Practice tests</h2>
+      <button class="btn btn-pink btn-sm" id="openTestModal" style="margin-bottom:12px;">+ Log a practice test</button>
+      <div id="testList"></div>
+    </div>
+  </div>
+
+  <!-- LESSONS -->
+  <div class="tab-panel" id="panel-lessons">
+    <div class="card">
+      <h2>Lessons learned</h2>
+      <button class="btn btn-pink btn-sm" id="openLessonModal" style="margin-bottom:12px;">+ Add a lesson</button>
+      <div id="lessonList"></div>
+    </div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="tab-panel" id="panel-badges">
+    <div class="card">
+      <h2>Badge case</h2>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+  </div>
+
+  <footer class="foot">made for the 170 grind · everything below saves automatically to this browser</footer>
+</div>
+
+<div id="toastHost"></div>
+<div class="save-status" id="saveStatus">●  saved</div>
+
+<!-- DRILL MODAL -->
+<div class="modal-overlay" id="drillModalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2>Log a drill session</h2><button class="close-x" data-close="drillModalOverlay">×</button></div>
+    <label>Date</label><input type="date" id="drillDate">
+    <div class="row2">
+      <div><label>Section</label>
+        <select id="drillSection"><option>LR</option><option>RC</option><option>LG</option><option>General</option></select>
+      </div>
+      <div><label>Minutes studied</label><input type="number" id="drillMinutes" min="1" placeholder="e.g. 30"></div>
+    </div>
+    <label>Focus tag (optional)</label>
+    <input type="text" id="drillTag" placeholder="e.g. Necessary Assumption, Inference…">
+    <div class="row2">
+      <div><label>Correct (optional)</label><input type="number" id="drillCorrect" min="0"></div>
+      <div><label>Total questions (optional)</label><input type="number" id="drillTotal" min="0"></div>
+    </div>
+    <label>Notes (optional)</label>
+    <textarea id="drillNotes" placeholder="Anything worth remembering about this session"></textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost btn-sm" data-close="drillModalOverlay">Cancel</button>
+      <button class="btn btn-sm" id="saveDrillBtn">Save session</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEST MODAL -->
+<div class="modal-overlay" id="testModalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2>Log a practice test</h2><button class="close-x" data-close="testModalOverlay">×</button></div>
+    <label>Date</label><input type="date" id="testDate">
+    <label>Scaled score (120–180)</label><input type="number" id="testScore" min="120" max="180" placeholder="e.g. 158">
+    <div class="row3">
+      <div><label>LR correct/total</label><input type="text" id="testLR" placeholder="e.g. 18/25"></div>
+      <div><label>RC correct/total</label><input type="text" id="testRC" placeholder="e.g. 15/27"></div>
+      <div><label>LG correct/total</label><input type="text" id="testLG" placeholder="e.g. 16/23"></div>
+    </div>
+    <label>Notes (optional)</label>
+    <textarea id="testNotes" placeholder="How did it feel, what to fix next time"></textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost btn-sm" data-close="testModalOverlay">Cancel</button>
+      <button class="btn btn-sm" id="saveTestBtn">Save test</button>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="modal-overlay" id="lessonModalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2>Add a lesson</h2><button class="close-x" data-close="lessonModalOverlay">×</button></div>
+    <label>Date</label><input type="date" id="lessonDate">
+    <label>Section</label>
+    <select id="lessonSection"><option>LR</option><option>RC</option><option>LG</option><option>General</option></select>
+    <label>Tag (optional)</label><input type="text" id="lessonTag" placeholder="e.g. Necessary Assumption">
+    <label>What did you learn?</label>
+    <textarea id="lessonContent" placeholder="Write the takeaway in your own words"></textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost btn-sm" data-close="lessonModalOverlay">Cancel</button>
+      <button class="btn btn-sm" id="saveLessonBtn">Save lesson</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXAM DATE MODAL -->
+<div class="modal-overlay" id="examModalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2>Set your exam date</h2><button class="close-x" data-close="examModalOverlay">×</button></div>
+    <label>Official LSAT date</label>
+    <input type="date" id="examDateInput">
+    <div class="modal-actions">
+      <button class="btn-ghost btn-sm" data-close="examModalOverlay">Cancel</button>
+      <button class="btn btn-sm" id="saveExamBtn">Save date</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var STORAGE_KEY = "lsatDojoState_v1";
+
+var LEVELS = [
+  {name:"Pre-Law Pup", min:0},
+  {name:"Case Briefer", min:150},
+  {name:"Logic Apprentice", min:400},
+  {name:"Argument Architect", min:800},
+  {name:"Flaw Finder", min:1400},
+  {name:"Inference Engine", min:2200},
+  {name:"Assumption Slayer", min:3200},
+  {name:"LSAT Legend", min:4500}
+];
+
+var BADGES = [
+  {id:"first_session", icon:"🌱", label:"First session", test:function(s,d){return d.totalSessions>=1;}},
+  {id:"streak_3", icon:"🔥", label:"3 day streak", test:function(s,d){return d.streak>=3;}},
+  {id:"streak_7", icon:"🔥", label:"7 day streak", test:function(s,d){return d.streak>=7;}},
+  {id:"hours_10", icon:"⏱️", label:"10 hours logged", test:function(s,d){return d.totalMinutes>=600;}},
+  {id:"hours_25", icon:"⏱️", label:"25 hours logged", test:function(s,d){return d.totalMinutes>=1500;}},
+  {id:"hours_50", icon:"🏆", label:"50 hours logged", test:function(s,d){return d.totalMinutes>=3000;}},
+  {id:"score_155", icon:"🎯", label:"Scored 155+", test:function(s,d){return d.bestScore>=155;}},
+  {id:"score_160", icon:"🎯", label:"Scored 160+", test:function(s,d){return d.bestScore>=160;}},
+  {id:"score_165", icon:"🎯", label:"Scored 165+", test:function(s,d){return d.bestScore>=165;}},
+  {id:"score_170", icon:"👑", label:"Scored 170+", test:function(s,d){return d.bestScore>=170;}},
+  {id:"lr_master", icon:"🧠", label:"LR 85%+ accuracy", test:function(s,d){return d.acc.LR.total>=20 && (d.acc.LR.correct/d.acc.LR.total)>=0.85;}},
+  {id:"rc_master", icon:"📖", label:"RC 85%+ accuracy", test:function(s,d){return d.acc.RC.total>=20 && (d.acc.RC.correct/d.acc.RC.total)>=0.85;}},
+  {id:"lg_master", icon:"🧩", label:"LG 85%+ accuracy", test:function(s,d){return d.acc.LG.total>=20 && (d.acc.LG.correct/d.acc.LG.total)>=0.85;}},
+  {id:"lesson_keeper", icon:"💡", label:"5 lessons logged", test:function(s,d){return s.lessons.length>=5;}}
+];
+
+function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+
+function defaultState(){
+  return {
+    examDate: "2026-10-07",
+    timer: { running:false, startTs:null, section:"LR" },
+    drills: [
+      {id:uid(), date:"2026-06-22", section:"General", tag:"", minutes:60, correct:null, total:null, notes:"Backfilled session.", ts:Date.now()},
+      {id:uid(), date:"2026-06-23", section:"General", tag:"", minutes:60, correct:null, total:null, notes:"Backfilled session.", ts:Date.now()},
+      {id:uid(), date:"2026-06-24", section:"General", tag:"", minutes:23, correct:null, total:null, notes:"Backfilled session.", ts:Date.now()}
+    ],
+    tests: [],
+    lessons: [],
+    badgesUnlocked: []
+  };
+}
+
+var state = loadState();
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    if(!parsed.drills) parsed.drills = [];
+    if(!parsed.tests) parsed.tests = [];
+    if(!parsed.lessons) parsed.lessons = [];
+    if(!parsed.badgesUnlocked) parsed.badgesUnlocked = [];
+    if(!parsed.timer) parsed.timer = {running:false,startTs:null,section:"LR"};
+    if(!parsed.examDate) parsed.examDate = "2026-10-07";
+    return parsed;
+  }catch(e){
+    console.error("Failed to load saved state, starting fresh.", e);
+    return defaultState();
+  }
+}
+
+var saveTimeout = null;
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    flashSaved(true);
+  }catch(e){
+    console.error("Save failed", e);
+    flashSaved(false);
+  }
+}
+function flashSaved(ok){
+  var el = document.getElementById("saveStatus");
+  el.textContent = ok ? "●  saved " + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : "⚠ save failed";
+  el.style.color = ok ? "" : "#D6688C";
+}
+
+function toast(msg){
+  var host = document.getElementById("toastHost");
+  var t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(function(){ t.style.opacity="0"; t.style.transition="opacity .4s"; setTimeout(function(){ t.remove(); }, 400); }, 3200);
+}
+
+/* ---------- derived metrics ---------- */
+function deriveMetrics(){
+  var totalMinutes = 0;
+  var acc = {LR:{correct:0,total:0}, RC:{correct:0,total:0}, LG:{correct:0,total:0}, General:{correct:0,total:0}};
+  state.drills.forEach(function(d){
+    totalMinutes += Number(d.minutes)||0;
+    if(d.correct!=null && d.total){
+      if(!acc[d.section]) acc[d.section]={correct:0,total:0};
+      acc[d.section].correct += Number(d.correct)||0;
+      acc[d.section].total += Number(d.total)||0;
+    }
+  });
+  var bestScore = 0;
+  state.tests.forEach(function(t){ if(Number(t.scaled)>bestScore) bestScore = Number(t.scaled); });
+
+  var studyDates = {};
+  state.drills.forEach(function(d){ studyDates[d.date]=true; });
+  state.tests.forEach(function(t){ studyDates[t.date]=true; });
+  var dateList = Object.keys(studyDates).sort();
+  var streak = computeStreak(dateList);
+
+  var xp = totalMinutes;
+  state.tests.forEach(function(t){
+    xp += 30;
+    var sc = Number(t.scaled);
+    if(sc>=170) xp+=50; else if(sc>=165) xp+=35; else if(sc>=160) xp+=25; else if(sc>=155) xp+=15;
+  });
+
+  return {
+    totalMinutes: totalMinutes,
+    totalSessions: state.drills.length + state.tests.length,
+    acc: acc,
+    bestScore: bestScore,
+    streak: streak,
+    xp: xp
+  };
+}
+
+function computeStreak(sortedDates){
+  if(sortedDates.length===0) return 0;
+  var set = {};
+  sortedDates.forEach(function(d){ set[d]=true; });
+  var today = new Date(todayISO()+"T00:00:00");
+  var mostRecent = sortedDates[sortedDates.length-1];
+  var diffFromToday = Math.round((today - new Date(mostRecent+"T00:00:00")) / 86400000);
+  if(diffFromToday > 1) return 0;
+  var streak = 0;
+  var cursor = new Date(mostRecent+"T00:00:00");
+  while(true){
+    var iso = cursor.toISOString().slice(0,10);
+    if(set[iso]){ streak++; cursor.setDate(cursor.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function levelForXP(xp){
+  var current = LEVELS[0];
+  var idx = 0;
+  for(var i=0;i<LEVELS.length;i++){
+    if(xp >= LEVELS[i].min){ current = LEVELS[i]; idx=i; }
+  }
+  var next = LEVELS[idx+1] || null;
+  return {level: idx+1, name: current.name, min: current.min, next: next};
+}
+
+/* ---------- rendering ---------- */
+function renderAll(){
+  renderHeader();
+  renderTimer();
+  renderDashboard();
+  renderDrills();
+  renderTests();
+  renderLessons();
+  renderBadges();
+}
+
+function renderHeader(){
+  var exam = new Date(state.examDate+"T00:00:00");
+  var today = new Date(todayISO()+"T00:00:00");
+  var days = Math.round((exam-today)/86400000);
+  var txt;
+  if(days>1) txt = days + " days until the LSAT";
+  else if(days===1) txt = "1 day until the LSAT — you've got this";
+  else if(days===0) txt = "It's test day. Go show them. 🎯";
+  else txt = "Test day was " + Math.abs(days) + " day" + (Math.abs(days)===1?"":"s") + " ago";
+  document.getElementById("examCountdownText").textContent = txt;
+  document.getElementById("examPillText").textContent = formatDateShort(state.examDate);
+
+  var d = deriveMetrics();
+  var lvl = levelForXP(d.xp);
+  document.getElementById("levelBadge").textContent = "Lv." + lvl.level + " " + lvl.name;
+  var span = lvl.next ? (lvl.next.min - lvl.min) : 1;
+  var into = d.xp - lvl.min;
+  var pct = lvl.next ? Math.min(100, Math.max(0, (into/span)*100)) : 100;
+  document.getElementById("xpFill").style.width = pct + "%";
+  document.getElementById("xpLabel").textContent = lvl.next ? (d.xp + " / " + lvl.next.min + " XP") : (d.xp + " XP · max level");
+  document.getElementById("streakChip").textContent = "🔥 " + d.streak + " day streak";
+}
+
+function formatDateShort(iso){
+  var dt = new Date(iso+"T00:00:00");
+  return dt.toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+}
+
+/* ---- timer ---- */
+var timerInterval = null;
+function renderTimer(){
+  document.getElementById("timerSection").value = state.timer.section || "LR";
+  var dot = document.getElementById("timerDot");
+  var startBtn = document.getElementById("timerStartBtn");
+  var stopBtn = document.getElementById("timerStopBtn");
+  var discardBtn = document.getElementById("timerDiscardBtn");
+
+  if(state.timer.running){
+    dot.classList.add("live");
+    startBtn.hidden = true;
+    stopBtn.hidden = false;
+    discardBtn.hidden = false;
+    if(!timerInterval) timerInterval = setInterval(tickTimer, 1000);
+    tickTimer();
+  } else {
+    dot.classList.remove("live");
+    startBtn.hidden = false;
+    stopBtn.hidden = true;
+    discardBtn.hidden = true;
+    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+    document.getElementById("timerDisplay").textContent = "00:00:00";
+  }
+}
+function tickTimer(){
+  if(!state.timer.running || !state.timer.startTs) return;
+  var elapsed = Math.max(0, Date.now() - state.timer.startTs);
+  var h = Math.floor(elapsed/3600000);
+  var m = Math.floor((elapsed%3600000)/60000);
+  var s = Math.floor((elapsed%60000)/1000);
+  document.getElementById("timerDisplay").textContent = pad(h)+":"+pad(m)+":"+pad(s);
+}
+
+document.getElementById("timerSection").addEventListener("change", function(e){
+  state.timer.section = e.target.value;
+  save();
+});
+document.getElementById("timerStartBtn").addEventListener("click", function(){
+  state.timer.running = true;
+  state.timer.startTs = Date.now();
+  save();
+  renderTimer();
+});
+document.getElementById("timerStopBtn").addEventListener("click", function(){
+  var elapsedMin = Math.max(1, Math.round((Date.now()-state.timer.startTs)/60000));
+  var sec = state.timer.section;
+  state.timer.running = false;
+  state.timer.startTs = null;
+  save();
+  renderTimer();
+  openModal("drillModalOverlay");
+  document.getElementById("drillDate").value = todayISO();
+  document.getElementById("drillSection").value = sec;
+  document.getElementById("drillMinutes").value = elapsedMin;
+});
+document.getElementById("timerDiscardBtn").addEventListener("click", function(){
+  if(!confirm("Discard this timer session without logging it?")) return;
+  state.timer.running = false;
+  state.timer.startTs = null;
+  save();
+  renderTimer();
+});
+
+/* ---- dashboard ---- */
+function renderDashboard(){
+  var d = deriveMetrics();
+  document.getElementById("chartHost").innerHTML = buildChartSVG();
+  renderAccuracyBars(d.acc);
+  renderWeekSummary();
+}
+
+function renderAccuracyBars(acc){
+  var sections = ["LR","RC","LG"];
+  var html = "";
+  sections.forEach(function(s){
+    var a = acc[s] || {correct:0,total:0};
+    var pct = a.total>0 ? Math.round((a.correct/a.total)*100) : 0;
+    html += '<div class="acc-row"><div class="acc-label">'+s+'</div><div class="acc-track"><div class="acc-fill" style="width:'+pct+'%"></div></div><div class="acc-pct">'+(a.total>0 ? pct+"%" : "—")+'</div></div>';
+  });
+  if(sections.every(function(s){ return (acc[s]||{}).total===0; })){
+    html += '<div class="empty-note">Log drills with correct/total to see accuracy here.</div>';
+  }
+  document.getElementById("accuracyHost").innerHTML = html;
+}
+
+function renderWeekSummary(){
+  var now = new Date(todayISO()+"T00:00:00");
+  var weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate()-6);
+  var minutes = 0, sessions = 0;
+  state.drills.forEach(function(dr){
+    var dt = new Date(dr.date+"T00:00:00");
+    if(dt>=weekAgo && dt<=now){ minutes += Number(dr.minutes)||0; sessions++; }
+  });
+  var testsThisWeek = state.tests.filter(function(t){
+    var dt = new Date(t.date+"T00:00:00");
+    return dt>=weekAgo && dt<=now;
+  }).length;
+  var html = '<div style="display:flex;gap:24px;flex-wrap:wrap;font-family:Space Mono,monospace;">';
+  html += '<div><div style="font-size:22px;font-weight:700;color:var(--blue-ink);">'+minutes+'</div><div class="meta" style="font-size:11px;">minutes (last 7 days)</div></div>';
+  html += '<div><div style="font-size:22px;font-weight:700;color:var(--blue-ink);">'+sessions+'</div><div class="meta" style="font-size:11px;">drill sessions</div></div>';
+  html += '<div><div style="font-size:22px;font-weight:700;color:var(--blue-ink);">'+testsThisWeek+'</div><div class="meta" style="font-size:11px;">practice tests</div></div>';
+  html += '</div>';
+  document.getElementById("weekSummary").innerHTML = html;
+}
+
+function buildChartSVG(){
+  var tests = state.tests.slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+  var W=520,H=190,padL=34,padR=14,padT=14,padB=26;
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  function yFor(score){
+    var clamped = Math.max(120, Math.min(180, score));
+    return padT + (180-clamped)/(180-120) * plotH;
+  }
+  var baselineY = yFor(151), goalY = yFor(170);
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:100%;font-family:Space Mono,monospace;">';
+  svg += '<line x1="'+padL+'" y1="'+baselineY+'" x2="'+(W-padR)+'" y2="'+baselineY+'" stroke="'+"#D6688C"+'" stroke-width="1.3" stroke-dasharray="3,4"/>';
+  svg += '<text x="'+(W-padR)+'" y="'+(baselineY-4)+'" text-anchor="end" font-size="9" fill="#D6688C">151 baseline</text>';
+  svg += '<line x1="'+padL+'" y1="'+goalY+'" x2="'+(W-padR)+'" y2="'+goalY+'" stroke="'+"#5C8BAD"+'" stroke-width="1.3" stroke-dasharray="3,4"/>';
+  svg += '<text x="'+(W-padR)+'" y="'+(goalY-4)+'" text-anchor="end" font-size="9" fill="#5C8BAD">170 goal</text>';
+
+  if(tests.length===0){
+    svg += '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="12" fill="#6B7280">Log a practice test to see your trajectory</text>';
+  } else {
+    var n = tests.length;
+    var pts = tests.map(function(t,i){
+      var x = n===1 ? (padL+plotW/2) : padL + (i/(n-1))*plotW;
+      var y = yFor(Number(t.scaled));
+      return {x:x,y:y,score:Number(t.scaled)};
+    });
+    var path = pts.map(function(p,i){ return (i===0?"M":"L")+p.x.toFixed(1)+","+p.y.toFixed(1); }).join(" ");
+    svg += '<path d="'+path+'" fill="none" stroke="#33394A" stroke-width="2"/>';
+    pts.forEach(function(p){
+      var color = p.score>=170 ? "#E8C77E" : p.score>=165 ? "#5C8BAD" : p.score>=160 ? "#D6688C" : "#9CA3AF";
+      svg += '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="5" fill="'+color+'" stroke="#fff" stroke-width="1.5"/>';
+    });
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+/* ---- drills ---- */
+function renderDrills(){
+  var list = state.drills.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.ts-a.ts; });
+  if(list.length===0){
+    document.getElementById("drillList").innerHTML = '<div class="empty-note">No drill sessions logged yet.</div>';
+    return;
+  }
+  var html = list.map(function(d){
+    var accTxt = (d.correct!=null && d.total) ? (d.correct+"/"+d.total) : "";
+    var notes = d.notes ? ' — '+escapeHtml(d.notes) : '';
+    return '<div class="entry"><div><span class="tagchip">'+d.section+'</span>'+
+      (d.tag?'<span class="tagchip pink">'+escapeHtml(d.tag)+'</span>':'')+
+      d.minutes+' min'+(accTxt?' · '+accTxt+' correct':'')+notes+
+      '<div class="meta">'+formatDateShort(d.date)+'</div></div>'+
+      '<button class="del-btn" data-del-drill="'+d.id+'">✕</button></div>';
+  }).join("");
+  document.getElementById("drillList").innerHTML = html;
+}
+
+/* ---- tests ---- */
+function renderTests(){
+  var list = state.tests.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(list.length===0){
+    document.getElementById("testList").innerHTML = '<div class="empty-note">No practice tests logged yet.</div>';
+    return;
+  }
+  var html = list.map(function(t){
+    var breakdown = [t.lr,t.rc,t.lg].filter(Boolean).join(" · ");
+    var notes = t.notes ? ' — '+escapeHtml(t.notes) : '';
+    return '<div class="entry"><div><span class="tagchip pink">'+t.scaled+'</span>'+
+      (breakdown?breakdown+notes:notes)+
+      '<div class="meta">'+formatDateShort(t.date)+'</div></div>'+
+      '<button class="del-btn" data-del-test="'+t.id+'">✕</button></div>';
+  }).join("");
+  document.getElementById("testList").innerHTML = html;
+}
+
+/* ---- lessons ---- */
+function renderLessons(){
+  var list = state.lessons.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(list.length===0){
+    document.getElementById("lessonList").innerHTML = '<div class="empty-note">No lessons saved yet.</div>';
+    return;
+  }
+  var html = list.map(function(l){
+    return '<div class="entry"><div><span class="tagchip">'+l.section+'</span>'+
+      (l.tag?'<span class="tagchip pink">'+escapeHtml(l.tag)+'</span>':'')+
+      escapeHtml(l.content)+
+      '<div class="meta">'+formatDateShort(l.date)+'</div></div>'+
+      '<button class="del-btn" data-del-lesson="'+l.id+'">✕</button></div>';
+  }).join("");
+  document.getElementById("lessonList").innerHTML = html;
+}
+
+/* ---- badges ---- */
+function renderBadges(){
+  var d = deriveMetrics();
+  var newlyUnlocked = [];
+  var html = BADGES.map(function(b){
+    var unlocked = b.test(state, d);
+    if(unlocked && state.badgesUnlocked.indexOf(b.id)===-1){
+      newlyUnlocked.push(b);
+    }
+    return '<div class="badge'+(unlocked?' unlocked':'')+'"><div class="icon">'+b.icon+'</div><div class="label">'+b.label+'</div></div>';
+  }).join("");
+  document.getElementById("badgeGrid").innerHTML = html;
+
+  if(newlyUnlocked.length){
+    newlyUnlocked.forEach(function(b){
+      state.badgesUnlocked.push(b.id);
+      toast(b.icon+" Badge unlocked: "+b.label);
+    });
+    save();
+  }
+}
+
+function escapeHtml(str){
+  var d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ---------- modals ---------- */
+function openModal(id){ document.getElementById(id).hidden = false; }
+function closeModal(id){ document.getElementById(id).hidden = true; }
+document.querySelectorAll("[data-close]").forEach(function(el){
+  el.addEventListener("click", function(){ closeModal(el.dataset.close); });
+});
+document.querySelectorAll(".modal-overlay").forEach(function(ov){
+  ov.addEventListener("click", function(e){ if(e.target===ov) closeModal(ov.id); });
+});
+
+document.getElementById("openDrillModal").addEventListener("click", function(){
+  document.getElementById("drillDate").value = todayISO();
+  document.getElementById("drillSection").value = "LR";
+  document.getElementById("drillMinutes").value = "";
+  document.getElementById("drillTag").value = "";
+  document.getElementById("drillCorrect").value = "";
+  document.getElementById("drillTotal").value = "";
+  document.getElementById("drillNotes").value = "";
+  openModal("drillModalOverlay");
+});
+document.getElementById("saveDrillBtn").addEventListener("click", function(){
+  var minutes = Number(document.getElementById("drillMinutes").value);
+  if(!minutes || minutes<=0){ alert("Enter how many minutes you studied."); return; }
+  var correct = document.getElementById("drillCorrect").value;
+  var total = document.getElementById("drillTotal").value;
+  state.drills.push({
+    id: uid(),
+    date: document.getElementById("drillDate").value || todayISO(),
+    section: document.getElementById("drillSection").value,
+    tag: document.getElementById("drillTag").value.trim(),
+    minutes: minutes,
+    correct: correct===""?null:Number(correct),
+    total: total===""?null:Number(total),
+    notes: document.getElementById("drillNotes").value.trim(),
+    ts: Date.now()
+  });
+  save();
+  closeModal("drillModalOverlay");
+  renderAll();
+});
+
+document.getElementById("openTestModal").addEventListener("click", function(){
+  document.getElementById("testDate").value = todayISO();
+  document.getElementById("testScore").value = "";
+  document.getElementById("testLR").value = "";
+  document.getElementById("testRC").value = "";
+  document.getElementById("testLG").value = "";
+  document.getElementById("testNotes").value = "";
+  openModal("testModalOverlay");
+});
+document.getElementById("saveTestBtn").addEventListener("click", function(){
+  var score = Number(document.getElementById("testScore").value);
+  if(!score || score<120 || score>180){ alert("Enter a scaled score between 120 and 180."); return; }
+  state.tests.push({
+    id: uid(),
+    date: document.getElementById("testDate").value || todayISO(),
+    scaled: score,
+    lr: document.getElementById("testLR").value.trim(),
+    rc: document.getElementById("testRC").value.trim(),
+    lg: document.getElementById("testLG").value.trim(),
+    notes: document.getElementById("testNotes").value.trim(),
+    ts: Date.now()
+  });
+  save();
+  closeModal("testModalOverlay");
+  renderAll();
+});
+
+document.getElementById("openLessonModal").addEventListener("click", function(){
+  document.getElementById("lessonDate").value = todayISO();
+  document.getElementById("lessonSection").value = "LR";
+  document.getElementById("lessonTag").value = "";
+  document.getElementById("lessonContent").value = "";
+  openModal("lessonModalOverlay");
+});
+document.getElementById("saveLessonBtn").addEventListener("click", function(){
+  var content = document.getElementById("lessonContent").value.trim();
+  if(!content){ alert("Write down what you learned."); return; }
+  state.lessons.push({
+    id: uid(),
+    date: document.getElementById("lessonDate").value || todayISO(),
+    section: document.getElementById("lessonSection").value,
+    tag: document.getElementById("lessonTag").value.trim(),
+    content: content,
+    ts: Date.now()
+  });
+  save();
+  closeModal("lessonModalOverlay");
+  renderAll();
+});
+
+document.getElementById("examPill").addEventListener("click", function(){
+  document.getElementById("examDateInput").value = state.examDate;
+  openModal("examModalOverlay");
+});
+document.getElementById("saveExamBtn").addEventListener("click", function(){
+  var v = document.getElementById("examDateInput").value;
+  if(!v){ alert("Pick a date."); return; }
+  state.examDate = v;
+  save();
+  closeModal("examModalOverlay");
+  renderAll();
+});
+
+/* ---------- delete handlers (delegated) ---------- */
+document.getElementById("drillList").addEventListener("click", function(e){
+  var id = e.target.getAttribute("data-del-drill");
+  if(!id) return;
+  if(!confirm("Delete this session?")) return;
+  state.drills = state.drills.filter(function(d){ return d.id!==id; });
+  save(); renderAll();
+});
+document.getElementById("testList").addEventListener("click", function(e){
+  var id = e.target.getAttribute("data-del-test");
+  if(!id) return;
+  if(!confirm("Delete this test?")) return;
+  state.tests = state.tests.filter(function(t){ return t.id!==id; });
+  save(); renderAll();
+});
+document.getElementById("lessonList").addEventListener("click", function(e){
+  var id = e.target.getAttribute("data-del-lesson");
+  if(!id) return;
+  if(!confirm("Delete this lesson?")) return;
+  state.lessons = state.lessons.filter(function(l){ return l.id!==id; });
+  save(); renderAll();
+});
+
+/* ---------- init ---------- */
+save();
+renderAll();
+
+})();
+</script>
+</body>
+</html>
